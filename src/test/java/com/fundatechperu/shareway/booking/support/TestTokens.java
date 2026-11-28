@@ -55,6 +55,20 @@ public final class TestTokens {
         return token(userId.toString(), null, KEY, Duration.ofMinutes(60));
     }
 
+    /** Token without an expiration claim, signed with the valid key. */
+    public static String withoutExpiration(UUID userId, String role) {
+        JwtBuilder builder = Jwts.builder()
+                .subject(userId.toString())
+                .claim("userId", userId.toString())
+                .claim("email", "user@shareway.test")
+                .issuedAt(Date.from(Instant.now().minus(Duration.ofMinutes(10))))
+                .signWith(KEY);
+        if (role != null) {
+            builder.claim("role", role);
+        }
+        return builder.compact();
+    }
+
     private static String token(String userId, String role, SecretKey key, Duration validFor) {
         Instant now = Instant.now();
         JwtBuilder builder = Jwts.builder()
