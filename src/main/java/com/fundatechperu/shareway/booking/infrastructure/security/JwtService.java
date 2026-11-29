@@ -35,9 +35,9 @@ public class JwtService {
     }
 
     /**
-     * Returns the user of a valid token, or empty when the token is malformed, expired, not signed
-     * with HS256 and JWT_SECRET, or its subject is not a UUID. An unknown or missing role yields a
-     * user without role, which is then rejected by endpoints that require one.
+     * Returns the user of a valid token, or empty when the token is malformed, expired, has no
+     * expiration, not signed with HS256 and JWT_SECRET, or its subject is not a UUID. An unknown or
+     * missing role yields a user without role, which is then rejected by endpoints that require one.
      */
     public Optional<AuthenticatedUser> authenticate(String token) {
         try {
@@ -47,7 +47,7 @@ public class JwtService {
                     .parseSignedClaims(token)
                     .getPayload();
             String subject = claims.getSubject();
-            if (subject == null || subject.length() != UUID_LENGTH) {
+            if (claims.getExpiration() == null || subject == null || subject.length() != UUID_LENGTH) {
                 return Optional.empty();
             }
             UUID userId = UUID.fromString(subject);
